@@ -26,6 +26,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.lang.Thread.sleep
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 // Define constants used in the class
 private const val TAG = "BtCommunication"
@@ -103,13 +104,12 @@ class BtCommunication(private val context: Context) {
 
         // Check if Bluetooth is supported and enabled
         if (bluetoothAdapter == null) {
-            Log.w("Bluetooth", "Device does not support Bluetooth")
+            toastAndLog("Device does not support Bluetooth", logLevel = "Log.w")
             return emptyList()
         }
 
         if (!bluetoothAdapter.isEnabled) {
-            // Optionally, you can prompt the user to enable Bluetooth if it's disabled
-            Log.w("Bluetooth", "Bluetooth is disabled, please enable it.")
+            toastAndLog("Bluetooth is disabled, please enable it.", logLevel = "Log.w")
             return emptyList()
         }
 
@@ -149,7 +149,7 @@ class BtCommunication(private val context: Context) {
                 return@launch
             }
 
-            // 1. Ensure we aren't discoverying (canceling discovery is often the "fix")
+            // 1. Ensure we aren't discovering (canceling discovery is often the "fix")
             if (ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) {
                 bluetoothAdapter.cancelDiscovery()
             }
@@ -157,11 +157,14 @@ class BtCommunication(private val context: Context) {
             var deviceToConnect: android.bluetooth.BluetoothDevice? = null
 
             // 2. Retry lookup twice with a small delay
-            repeat(2) { attempt ->
+            repeat(5) { attempt ->
                 deviceToConnect = bluetoothAdapter.bondedDevices.find { it.name == selectedDevice }
                 if (deviceToConnect == null) {
-                    Log.w(TAG, "Warning: Bonded device lookup attempt ${attempt + 1} failed.")
-                    kotlinx.coroutines.delay(5000) // Wait 1 second before retry
+                    toastAndLog(
+                        message = "Warning: Bonded device lookup attempt ${attempt + 1} failed.",
+                        logLevel = "Log.w"
+                    )
+                    kotlinx.coroutines.delay(2000.milliseconds) // Wait 2 second before retry
                 }
             }
 
@@ -175,7 +178,7 @@ class BtCommunication(private val context: Context) {
 
             try {
                 // 2. Timeout for the actual connection attempt (10 seconds)
-                val isConnected = withTimeoutOrNull(10000) {
+                val isConnected = withTimeoutOrNull(10000.milliseconds) {
                     try {
                         val socket: BluetoothSocket? =
                             deviceToConnect.createRfcommSocketToServiceRecord(SPP_UUID)
@@ -199,8 +202,8 @@ class BtCommunication(private val context: Context) {
                     )
                     onConnectionResult(false)
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Unexpected error during connection", e)
+            } catch (_: Exception) {
+                toastAndLog("Unexpected error during connection", logLevel = "Log.e")
                 onConnectionResult(false)
             }
         }
@@ -332,7 +335,7 @@ class BtCommunication(private val context: Context) {
                         btSerialInputStream!!.read(packetBytes) // Empty buffer always
                         toastAndLog(message = "ERROR: Timer communication failed! " +
                                               "Bytes available: $bytesAvailable, " +
-                                              "Buffer: $packetBytes", logLevel = "Log.e"
+                                              "Buffer: ${packetBytes.contentToString()}", logLevel = "Log.e"
                         )
                         cancel()
                         stopWorker = true
@@ -359,7 +362,7 @@ class BtCommunication(private val context: Context) {
         btSerialOutputStream!!.flush()
         sleep(1000)
 
-        // Note thet we are skipping the 0 position in the array.
+        // Note that we are skipping the 0 position in the array.
         for (i in 1..252) {  //if this is 251 it doesn't complete and crashes?
             val value: Int = packetBytes[i].toInt()
 
