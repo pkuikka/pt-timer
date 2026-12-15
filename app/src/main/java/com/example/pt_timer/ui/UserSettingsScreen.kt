@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +16,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,7 +27,6 @@ import com.example.pt_timer.BuildConfig
 import com.example.pt_timer.R
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserSettingsScreen(
     writeCommunicationDelay: Float,
@@ -75,20 +75,27 @@ fun UserSettingsScreen(
                     style = MaterialTheme.typography.titleMedium
                 )
             }
+            val delaySliderState = rememberSliderState(
+                value = writeCommunicationDelay,
+                steps = 9,
+                trackRange = 50f..550f
+            )
+            LaunchedEffect(writeCommunicationDelay) {
+                if (!delaySliderState.isDragging) {
+                    delaySliderState.value = writeCommunicationDelay
+                }
+            }
             Row(Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Write Delay: ${writeCommunicationDelay.toLong()} ms",
+                    text = "Write Delay: ${delaySliderState.value.toLong()} ms",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
 
-            var newWriteCommunicationDelay = writeCommunicationDelay
             Slider(
-                value = newWriteCommunicationDelay,
-                onValueChange = { newWriteCommunicationDelay = it },
-                steps = 9,
-                valueRange = 50f..550f,
-                onValueChangeFinished = { onDelayChanged(newWriteCommunicationDelay) }
+                state = delaySliderState,
+                onValueChange = { delaySliderState.value = it },
+                onValueChangeFinished = { onDelayChanged(delaySliderState.value) }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -100,35 +107,49 @@ fun UserSettingsScreen(
                 )
             }
 
+            val velocitySliderState = rememberSliderState(
+                value = displaySwipeVelocity,
+                steps = 9,
+                trackRange = 50f..550f
+            )
+            LaunchedEffect(displaySwipeVelocity) {
+                if (!velocitySliderState.isDragging) {
+                    velocitySliderState.value = displaySwipeVelocity
+                }
+            }
             Row(Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Display Swipe Velocity: ${displaySwipeVelocity.toLong()} units/s",
+                    text = "Display Swipe Velocity: ${velocitySliderState.value.toLong()} units/s",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            var displaySwipeVelocity = displaySwipeVelocity
             Slider(
-                value = displaySwipeVelocity,
-                onValueChange = { displaySwipeVelocity = it },
-                steps = 9,
-                valueRange = 50f..550f,
-                onValueChangeFinished = { onSwipeVelocityChanged(displaySwipeVelocity) }
+                state = velocitySliderState,
+                onValueChange = { velocitySliderState.value = it },
+                onValueChangeFinished = { onSwipeVelocityChanged(velocitySliderState.value) }
             )
 
+            val distanceSliderState = rememberSliderState(
+                value = displaySwipeDistance,
+                steps = 19,
+                trackRange = 50f..1050f
+            )
+            LaunchedEffect(displaySwipeDistance) {
+                if (!distanceSliderState.isDragging) {
+                    distanceSliderState.value = displaySwipeDistance
+                }
+            }
             Row(Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Display Swipe Distance: ${displaySwipeDistance.toLong()} units",
+                    text = "Display Swipe Distance: ${distanceSliderState.value.toLong()} units",
                     style = MaterialTheme.typography.bodyMedium // Correct style for Material 3
                 )
             }
 
-            var newDisplaySwipeDistance = displaySwipeDistance
             Slider(
-                value = newDisplaySwipeDistance,
-                onValueChange = { newDisplaySwipeDistance = it },
-                steps = 19,
-                valueRange = 50f..1050f,
-                onValueChangeFinished = { onSwipeDistanceChange(newDisplaySwipeDistance) }
+                state = distanceSliderState,
+                onValueChange = { distanceSliderState.value = it },
+                onValueChangeFinished = { onSwipeDistanceChange(distanceSliderState.value) }
             )
         }
     }

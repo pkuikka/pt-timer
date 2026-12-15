@@ -117,7 +117,7 @@ class UiViewModel(
     }
 
     // Generic function to update the TimerData object in the state
-    // Can be well used to edit e.g. single value
+    // Can be well-used to edit e.g. single value
     fun updateTimerData(updateAction: TimerData.() -> TimerData) {
         _uiState.update { currentState ->
             val updatedTimerData = currentState.timerData.updateAction()
@@ -408,7 +408,7 @@ class UiViewModel(
     private fun processIncomingPacket(packetBytes: ByteArray, updateOnlyReadings: Boolean = false) {
         try {
             // Use the factory function to create the TimerData object
-            val (newTimerData, needsWarning)  = TimerData.fromPacket(packetBytes)
+            val [newTimerData, needsWarning] = TimerData.fromPacket(packetBytes)
 
             Log.i("UiViewModel", "Updated data: $newTimerData")
 
@@ -780,7 +780,7 @@ class UiViewModel(
             val newServo3Values = currentTimerData.servo3Values.toMutableList()
             val newServo4Values = currentTimerData.servo4Values.toMutableList()
 
-            // Shift all data rows up starting from the deleted row's index
+            // Shift all data rows up, starting from the deleted row's index
             // Note: The loop should go up to 'newNumberOfRows'
             for (i in (rowToDelete - 1) until newNumberOfRows) {
                 newTimeValues[i] = newTimeValues[i + 1]

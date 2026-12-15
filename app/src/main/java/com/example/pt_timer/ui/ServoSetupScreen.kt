@@ -10,16 +10,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,7 +36,6 @@ import com.example.pt_timer.R
 import com.example.pt_timer.data.MAX_DATA_SETS
 import com.example.pt_timer.data.TimerData
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServoSetupScreen(
     uiState: UiState,
@@ -202,7 +202,7 @@ fun ServoSetupScreen(
                     },
                     singleLine = true,
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable)
+                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
                 )
 
                 // This is the actual dropdown menu with the list of items
@@ -249,7 +249,7 @@ fun ServoSetupScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             var isSetExpanded by remember { mutableStateOf(false) }
-            var nameDestinationSet by remember { mutableStateOf(0) }
+            var nameDestinationSet by remember { mutableIntStateOf(0) }
 
             Text(
                 text = "Set",
@@ -271,7 +271,7 @@ fun ServoSetupScreen(
                     },
                     singleLine = true,
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable)
+                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
                 )
 
                 // This is the actual dropdown menu with the list of items

@@ -1,9 +1,7 @@
 package com.example.pt_timer.data
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonIgnoreUnknownKeys
-import kotlin.Int
 
 const val MAX_TIMER_DATA_ROWS = 16
 const val MAX_DATA_SETS = 10
@@ -23,7 +21,6 @@ const val TIMER_TYPE_F1Q = 5
  * Represents the complete set of timer configuration data.
  * The @Serializable annotation allows this class to be converted to/from JSON.
  */
-@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 @JsonIgnoreUnknownKeys
 data class TimerData(
@@ -58,7 +55,7 @@ data class TimerData(
     // 1 = longer than the maximum limit
     // 2 = shorter than the minimum limit
     val startUpCycleCount: Int = 0, // 10 = Timer startup servo cycle count
-    val servoMidPosition: List<Int> = List(4) { 127 }, // 11 - 14 = Servo 1 - 4 mid position
+    val servoMidPosition: List<Int> = List(4) { 127 }, // 11 - 14 = Servo 1 - 4 mid-position
     val servoRange: List<Int> = List(4) { 127 }, // 15 - 18 = Servo 1 - 4 range
     val motorRunTime1: Int = 0,  // Motor run time byte #1
     val motorRunTime2: Int = 0,  // and byte #2
